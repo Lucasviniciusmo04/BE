@@ -1,0 +1,25 @@
+{
+  "name": "FlashEnglish — Flashcards de Inglês",
+  "short_name": "FlashEnglish",
+  "description": "Flashcards minimalistas em estilo post-it com repetição espaçada para estudar inglês.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#020617",
+  "theme_color": "#fef9c3",
+  "lang": "pt-BR",
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

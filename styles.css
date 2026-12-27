@@ -1,0 +1,141 @@
+/* =========================================================================
+   FlashEnglish — estilos complementares ao Tailwind
+   (efeito de flip, animações e pequenos detalhes visuais)
+   ========================================================================= */
+
+html { -webkit-tap-highlight-color: transparent; }
+
+/* ---------- Teclas de atalho ---------- */
+kbd {
+  display: inline-block;
+  min-width: 1.4em;
+  padding: 0.05rem 0.4rem;
+  border: 1px solid currentColor;
+  border-radius: 0.35rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.7rem;
+  line-height: 1.4;
+  text-align: center;
+  opacity: 0.7;
+}
+
+/* ---------- Cartão com efeito flip 3D ---------- */
+.flip-scene { perspective: 1400px; }
+
+.flip-card {
+  /* As duas faces ocupam a mesma célula do grid, então a altura
+     do cartão se ajusta automaticamente à face com mais conteúdo. */
+  display: grid;
+  transform-style: preserve-3d;
+  transition: transform 0.6s cubic-bezier(0.4, 0.2, 0.2, 1);
+}
+.flip-card.is-flipped { transform: rotateY(180deg); }
+
+.flip-face {
+  grid-area: 1 / 1;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.flip-back { transform: rotateY(180deg); }
+
+/* Garante que só a face visível receba cliques */
+.flip-card.is-flipped .flip-front,
+.flip-card:not(.is-flipped) .flip-back { pointer-events: none; }
+
+/* ---------- Post-it ---------- */
+/*
+  Cores e tamanho da dobra ficam em variáveis CSS, assim frente e verso
+  só trocam a paleta.
+
+  O canto dobrado é feito em duas partes, sem imagens:
+   1. O fundo do papel é um gradiente a 315° que deixa o canto inferior
+      direito TRANSPARENTE (o "pedaço" que foi dobrado).
+   2. O ::after desenha a aba dobrada: um triângulo (metade de um quadrado,
+      feito com gradiente a 135°) um pouco mais escuro, com drop-shadow
+      sutil. O drop-shadow acompanha o formato do triângulo.
+  Como a dobra está dentro de cada face, ela gira junto no flip.
+*/
+.postit {
+  --fold: 30px;                  /* tamanho da dobra (lado do triângulo) */
+  --fold-cut: calc(var(--fold) * 0.7071); /* distância até a diagonal (lado ÷ √2) */
+  --paper-light: #fff8d6;        /* frente: amarelo pastel bem suave */
+  --paper-dark: #fef9c3;
+  --flap-light: #f0e6a8;         /* aba: tom levemente mais escuro do papel */
+  --flap-dark: #eae0a0;
+
+  position: relative;
+  color: #3d3826;
+  border-radius: 3px 3px 0 3px;
+  background: linear-gradient(
+    315deg,
+    transparent var(--fold-cut),
+    var(--paper-dark) calc(var(--fold-cut) + 0.5px),
+    var(--paper-light) 100%
+  );
+  box-shadow:
+    0 1px 1px rgba(0, 0, 0, 0.04),
+    0 10px 24px -14px rgba(60, 50, 10, 0.35);
+}
+.postit.postit-back {
+  /* Verso: creme, para diferenciar sutilmente os lados */
+  --paper-light: #fffaf0;
+  --paper-dark: #f8efd9;
+  --flap-light: #efe4c6;
+  --flap-dark: #e0d1a8;
+}
+.dark .postit {
+  box-shadow:
+    0 1px 1px rgba(0, 0, 0, 0.3),
+    0 18px 36px -16px rgba(0, 0, 0, 0.7);
+}
+
+/* Aba dobrada (triângulo sobre o papel, no canto inferior direito) */
+.postit::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: var(--fold);
+  height: var(--fold);
+  /* Metade superior esquerda do quadrado: clara na ponta, mais escura na dobra */
+  background: linear-gradient(
+    135deg,
+    var(--flap-light) 0%,
+    var(--flap-dark) 49.5%,
+    transparent 50%
+  );
+  border-top-left-radius: 2px;
+  filter: drop-shadow(-1px -1px 1.5px rgba(60, 50, 10, 0.18));
+  pointer-events: none;          /* não interfere nos cliques */
+}
+.dark .postit::after {
+  filter: drop-shadow(-1px -1px 2px rgba(0, 0, 0, 0.35));
+}
+
+/* Botão de áudio discreto sobre o papel */
+.postit-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.5rem;
+  border-radius: 9999px;
+  color: rgba(61, 56, 38, 0.4);
+  transition: color 0.15s, background-color 0.15s;
+}
+.postit-icon-btn:hover { color: rgba(61, 56, 38, 0.85); background: rgba(0, 0, 0, 0.05); }
+.postit-icon-btn:focus-visible { outline: 2px solid rgba(61, 56, 38, 0.5); outline-offset: 1px; }
+
+/* ---------- Animações ---------- */
+.fade-in  { animation: fadeIn 0.25s ease-out both; }
+.slide-up { animation: slideUp 0.25s ease-out both; }
+.pop      { animation: pop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+
+@keyframes fadeIn  { from { opacity: 0; } to { opacity: 1; } }
+@keyframes slideUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+@keyframes pop     { from { opacity: 0; transform: scale(0.6); } to { opacity: 1; transform: none; } }
+
+/* Respeita usuários que preferem menos movimento */
+@media (prefers-reduced-motion: reduce) {
+  .flip-card { transition: none; }
+  .fade-in, .slide-up, .pop { animation: none; }
+}

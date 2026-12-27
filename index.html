@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta http-equiv="Content-Security-Policy"
+    content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.tailwindcss.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self';" />
+  <meta name="theme-color" content="#020617" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="FlashEnglish" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <title>FlashEnglish · Flashcards de Inglês</title>
+
+  <!-- Aplica o tema salvo antes da renderização (dark é o padrão). -->
+  <script>
+    try {
+      if (localStorage.getItem('flashenglish.theme') === 'light') {
+        document.documentElement.classList.remove('dark');
+      }
+    } catch (e) { /* localStorage indisponível: mantém o dark */ }
+  </script>
+
+  <!-- Fonte -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'] },
+        },
+      },
+    };
+  </script>
+
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+
+<body class="min-h-screen bg-slate-50 text-slate-800 antialiased dark:bg-slate-950 dark:text-slate-100 font-sans">
+  <!-- Barra mínima superior + post-it centralizado (renderizados pelo app.js) -->
+  <main id="app" class="mx-auto flex min-h-dvh max-w-xl flex-col px-4 py-4 sm:py-6"></main>
+
+  <!-- Camadas de modal e notificações -->
+  <div id="modal-root"></div>
+  <div id="toast-root" class="pointer-events-none fixed bottom-4 left-1/2 z-[60] flex w-[calc(100%-2rem)] max-w-sm -translate-x-1/2 flex-col items-center gap-2"></div>
+
+  <input type="file" id="import-input" accept="application/json,.json" class="hidden" />
+
+  <!--
+    Scripts clássicos (sem ES modules) para funcionar abrindo o index.html
+    direto no navegador (file://). Ordem: utils → sm2 → storage → tts → app.
+  -->
+  <script src="js/utils.js"></script>
+  <script src="js/sm2.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/tts.js"></script>
+  <script src="js/app.js"></script>
+
+  <!-- Registra o Service Worker apenas em HTTP/HTTPS (evita erro em file://) -->
+  <script>
+    if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./service-worker.js').catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
